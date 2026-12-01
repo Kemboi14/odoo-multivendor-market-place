@@ -28,6 +28,8 @@
         "views/sale_order_views.xml",
         "views/res_config_settings_views.xml",
         "views/marketplace_menus.xml",
+        "views/website_templates.xml",
+        "views/portal_templates.xml",
     ],
     "application": True,
     "installable": True,

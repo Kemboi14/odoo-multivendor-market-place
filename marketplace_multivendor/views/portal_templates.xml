@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Portal home entries (only for vendors) -->
+    <template id="portal_my_home_marketplace" name="Marketplace vendor portal entries"
+              inherit_id="portal.portal_my_home" priority="40">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-if="request.env.user.has_group('marketplace_multivendor.group_marketplace_vendor')">
+                <div class="o_portal_docs row g-2 mb-3">
+                    <t t-call="portal.portal_docs_entry">
+                        <t t-set="title">Vendor Dashboard</t>
+                        <t t-set="text">Your shop, balance and payouts</t>
+                        <t t-set="url" t-value="'/my/vendor'"/>
+                        <t t-set="config_card" t-value="True"/>
+                    </t>
+                    <t t-call="portal.portal_docs_entry">
+                        <t t-set="title">Vendor Sales</t>
+                        <t t-set="url" t-value="'/my/vendor/orders'"/>
+                        <t t-set="placeholder_count" t-value="'marketplace_vendor_line_count'"/>
+                        <t t-set="config_card" t-value="True"/>
+                    </t>
+                    <t t-call="portal.portal_docs_entry">
+                        <t t-set="title">Payouts</t>
+                        <t t-set="url" t-value="'/my/vendor/earnings'"/>
+                        <t t-set="placeholder_count" t-value="'marketplace_payout_count'"/>
+                        <t t-set="config_card" t-value="True"/>
+                    </t>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="portal_breadcrumbs_marketplace" name="Marketplace vendor breadcrumbs"
+              inherit_id="portal.portal_breadcrumbs" priority="40">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <t t-if="page_name and page_name.startswith('marketplace_vendor')">
+                <li t-attf-class="breadcrumb-item #{'active' if page_name == 'marketplace_vendor' else ''}">
+                    <a t-if="page_name != 'marketplace_vendor'" href="/my/vendor">Vendor</a>
+                    <t t-else="">Vendor</t>
+                </li>
+                <li t-if="page_name == 'marketplace_vendor_orders'" class="breadcrumb-item active">Sales</li>
+                <li t-if="page_name == 'marketplace_vendor_earnings'" class="breadcrumb-item active">Earnings</li>
+                <li t-if="page_name in ('marketplace_vendor_products', 'marketplace_vendor_product')"
+                    t-attf-class="breadcrumb-item #{'active' if page_name == 'marketplace_vendor_products' else ''}">
+                    <a t-if="page_name == 'marketplace_vendor_product'" href="/my/vendor/products">Products</a>
+                    <t t-else="">Products</t>
+                </li>
+                <li t-if="page_name == 'marketplace_vendor_product'" class="breadcrumb-item active">
+                    <t t-if="product" t-esc="product.name"/>
+                    <t t-else="">New</t>
+                </li>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="portal_vendor_nav" name="Marketplace vendor nav">
+        <ul class="nav nav-pills mb-3">
+            <li class="nav-item"><a t-attf-class="nav-link #{'active' if page_name == 'marketplace_vendor' else ''}" href="/my/vendor">Dashboard</a></li>
+            <li class="nav-item"><a t-attf-class="nav-link #{'active' if page_name == 'marketplace_vendor_orders' else ''}" href="/my/vendor/orders">Sales</a></li>
+            <li class="nav-item"><a t-attf-class="nav-link #{'active' if page_name == 'marketplace_vendor_earnings' else ''}" href="/my/vendor/earnings">Earnings &amp; Payouts</a></li>
+            <li class="nav-item"><a t-attf-class="nav-link #{'active' if page_name in ('marketplace_vendor_products', 'marketplace_vendor_product') else ''}" href="/my/vendor/products">Products</a></li>
+            <li class="nav-item"><a class="nav-link" t-att-href="vendor.website_url">View my shop</a></li>
+        </ul>
+    </template>
+
+    <!-- Dashboard -->
+    <template id="portal_vendor_dashboard" name="Vendor Dashboard">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar"><t t-set="title">Vendor Dashboard</t></t>
+            <t t-call="marketplace_multivendor.portal_vendor_nav"/>
+            <h3 t-esc="vendor.name"/>
+            <div class="row g-3 my-3 o_marketplace_kpis">
+                <div class="col-6 col-md-3">
+                    <div class="card"><div class="card-body">
+                        <div class="text-muted small">Total sales</div>
+                        <div class="fs-4" t-field="vendor.total_sales"/>
+                    </div></div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card"><div class="card-body">
+                        <div class="text-muted small">Commission (<t t-esc="vendor.effective_commission_rate"/>%)</div>
+                        <div class="fs-4" t-field="vendor.total_commission"/>
+                    </div></div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card"><div class="card-body">
+                        <div class="text-muted small">Balance</div>
+                        <div class="fs-4" t-field="vendor.balance"/>
+                    </div></div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card"><div class="card-body">
+                        <div class="text-muted small">Available for payout</div>
+                        <div class="fs-4 o_marketplace_available" t-field="vendor.available_balance"/>
+                    </div></div>
+                </div>
+            </div>
+            <h5>Recent sales</h5>
+            <t t-call="marketplace_multivendor.portal_vendor_lines_table">
+                <t t-set="lines" t-value="recent_lines"/>
+            </t>
+        </t>
+    </template>
+
+    <template id="portal_vendor_lines_table" name="Vendor lines table">
+        <div t-if="not lines" class="alert alert-info">No sales yet.</div>
+        <t t-else="" t-call="portal.portal_table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Order</th>
+                    <th>Product</th>
+                    <th>Ship to</th>
+                    <th class="text-end">Qty</th>
+                    <th class="text-end">Subtotal</th>
+                    <th class="text-end">Commission</th>
+                    <th class="text-end">Your earnings</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr t-foreach="lines" t-as="line" class="o_marketplace_vendor_line">
+                    <td><span t-field="line.date_order" t-options="{'widget': 'date'}"/></td>
+                    <td t-esc="line.order_name"/>
+                    <td t-esc="line.product_id.display_name"/>
+                    <td><t t-esc="line.customer_name"/><t t-if="line.delivery_city">, <t t-esc="line.delivery_city"/></t></td>
+                    <td class="text-end" t-esc="line.product_uom_qty"/>
+                    <td class="text-end"><span t-field="line.price_subtotal"/></td>
+                    <td class="text-end"><span t-field="line.commission_amount"/> (<t t-esc="line.commission_rate"/>%)</td>
+                    <td class="text-end"><span t-field="line.vendor_amount"/></td>
+                    <td><span t-attf-class="badge #{'text-bg-success' if line.state == 'confirmed' else 'text-bg-secondary'}" t-field="line.state"/></td>
+                </tr>
+            </tbody>
+        </t>
+    </template>
+
+    <!-- Sales -->
+    <template id="portal_vendor_orders" name="Vendor Sales">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar"><t t-set="title">Vendor Sales</t></t>
+            <t t-call="marketplace_multivendor.portal_vendor_nav"/>
+            <t t-call="marketplace_multivendor.portal_vendor_lines_table"/>
+        </t>
+    </template>
+
+    <!-- Earnings & payouts -->
+    <template id="portal_vendor_earnings" name="Vendor Earnings">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar"><t t-set="title">Earnings &amp; Payouts</t></t>
+            <t t-call="marketplace_multivendor.portal_vendor_nav"/>
+            <div t-if="payout_error" class="alert alert-danger" t-esc="payout_error"/>
+            <div t-if="payout_success" class="alert alert-success">Your payout request was sent for approval.</div>
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Request a payout</h5>
+                            <p class="mb-1">Balance: <strong t-field="vendor.balance"/></p>
+                            <p class="mb-1">Pending payouts: <strong t-field="vendor.pending_payout_amount"/></p>
+                            <p>Available: <strong t-field="vendor.available_balance"/></p>
+                            <p class="small text-muted">
+                                Paid via <strong t-field="vendor.payout_method"/>
+                                <t t-if="vendor.payout_method == 'mpesa'"> to <t t-esc="vendor.mpesa_phone"/></t>
+                                <t t-if="vendor.payout_method == 'bank'"> to <t t-esc="vendor.bank_name"/> <t t-esc="vendor.bank_account_number"/></t>
+                            </p>
+                            <form action="/my/vendor/payout/request" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div class="mb-2">
+                                    <label class="form-label" for="payout_amount">Amount (<t t-esc="vendor.currency_id.name"/>)</label>
+                                    <input type="number" step="0.01" min="0.01" name="amount" id="payout_amount"
+                                           class="form-control" required="required"
+                                           t-att-max="vendor.available_balance"/>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label" for="payout_note">Note</label>
+                                    <input type="text" name="note" id="payout_note" class="form-control"/>
+                                </div>
+                                <button type="submit" class="btn btn-primary"
+                                        t-att-disabled="vendor.available_balance &lt;= 0">Request payout</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <h5>Payouts</h5>
+                    <div t-if="not payouts" class="alert alert-info">No payouts yet.</div>
+                    <t t-else="" t-call="portal.portal_table">
+                        <thead>
+                            <tr><th>Reference</th><th>Requested</th><th>Method</th><th class="text-end">Amount</th><th>Status</th><th>Payment ref.</th><th/></tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="payouts" t-as="payout" class="o_marketplace_payout">
+                                <td t-esc="payout.name"/>
+                                <td><span t-field="payout.request_date" t-options="{'widget': 'date'}"/></td>
+                                <td><span t-field="payout.payout_method"/></td>
+                                <td class="text-end"><span t-field="payout.amount"/></td>
+                                <td><span class="badge text-bg-light" t-field="payout.state"/></td>
+                                <td t-esc="payout.payment_reference"/>
+                                <td>
+                                    <form t-if="payout.state in ('draft', 'requested')" method="post"
+                                          t-attf-action="/my/vendor/payout/#{payout.id}/cancel">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <button type="submit" class="btn btn-sm btn-link p-0">Cancel</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </t>
+                </div>
+            </div>
+
+            <h5 class="mt-4">Earnings ledger</h5>
+            <div t-if="not entries" class="alert alert-info">No ledger entries yet.</div>
+            <t t-else="" t-call="portal.portal_table">
+                <thead>
+                    <tr><th>Date</th><th>Description</th><th>Type</th><th class="text-end">Amount</th></tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="entries" t-as="entry" class="o_marketplace_ledger_entry">
+                        <td><span t-field="entry.date"/></td>
+                        <td t-esc="entry.name"/>
+                        <td><span t-field="entry.entry_type"/></td>
+                        <td t-attf-class="text-end #{'text-danger' if entry.amount &lt; 0 else ''}"><span t-field="entry.amount"/></td>
+                    </tr>
+                </tbody>
+            </t>
+        </t>
+    </template>
+
+    <!-- Products -->
+    <template id="portal_vendor_products" name="Vendor Products">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar"><t t-set="title">My Products</t></t>
+            <t t-call="marketplace_multivendor.portal_vendor_nav"/>
+            <a href="/my/vendor/product/new" class="btn btn-primary mb-3">New product</a>
+            <div t-if="not products" class="alert alert-info">You have no products yet.</div>
+            <t t-else="" t-call="portal.portal_table">
+                <thead>
+                    <tr><th/><th>Name</th><th class="text-end">Price</th><th>Published</th><th/></tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="products" t-as="product" class="o_marketplace_vendor_product">
+                        <td><img t-att-src="website.image_url(product, 'image_128')" width="48" height="48" class="rounded" t-att-alt="product.name"/></td>
+                        <td t-esc="product.name"/>
+                        <td class="text-end"><span t-field="product.list_price" t-options="{'widget': 'monetary', 'display_currency': product.currency_id}"/></td>
+                        <td><span t-if="product.is_published" class="badge text-bg-success">Published</span><span t-else="" class="badge text-bg-secondary">Hidden</span></td>
+                        <td><a t-attf-href="/my/vendor/product/#{product.id}">Edit</a></td>
+                    </tr>
+                </tbody>
+            </t>
+        </t>
+    </template>
+
+    <template id="portal_vendor_product_form" name="Vendor Product Form">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar"><t t-set="title">Product</t></t>
+            <t t-call="marketplace_multivendor.portal_vendor_nav"/>
+            <div t-if="error" class="alert alert-danger">
+                <div t-foreach="error.values()" t-as="msg" t-esc="msg"/>
+            </div>
+            <form method="post" enctype="multipart/form-data" style="max-width: 640px;"
+                  t-att-action="'/my/vendor/product/%s' % product.id if product else '/my/vendor/product/new'">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <div class="mb-3">
+                    <label class="form-label" for="name">Name</label>
+                    <input type="text" name="name" id="name" class="form-control" required="required"
+                           t-att-value="post.get('name') or product.name"/>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="list_price">Price</label>
+                    <input type="number" step="0.01" min="0" name="list_price" id="list_price" class="form-control"
+                           t-att-value="post.get('list_price') or (product.list_price if product else '')"/>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="description_sale">Description</label>
+                    <textarea name="description_sale" id="description_sale" rows="4" class="form-control"
+                              t-esc="post.get('description_sale') or product.description_sale"/>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="image">Image</label>
+                    <input type="file" name="image" id="image" accept="image/*" class="form-control"/>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="is_published" id="is_published" value="1"
+                           t-att-checked="product.is_published if product else True"/>
+                    <label class="form-check-label" for="is_published">Published on the website</label>
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+                <a href="/my/vendor/products" class="btn btn-secondary">Back</a>
+            </form>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ Vendor directory ============ -->
+    <template id="vendor_list_page" name="Marketplace Vendors">
+        <t t-call="website.layout">
+            <div id="wrap" class="o_marketplace_vendors">
+                <div class="container py-5">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                        <h1 class="mb-0">Our Vendors</h1>
+                        <a href="/marketplace/register" class="btn btn-primary">Become a Vendor</a>
+                    </div>
+                    <div t-if="not vendors" class="alert alert-info">No vendors yet. Be the first to open a shop!</div>
+                    <div class="row g-4">
+                        <div t-foreach="vendors" t-as="vendor" class="col-12 col-sm-6 col-lg-4">
+                            <a t-att-href="vendor.website_url" class="card h-100 text-decoration-none text-reset">
+                                <div class="card-body d-flex gap-3 align-items-center">
+                                    <img t-att-src="website.image_url(vendor, 'image_128')"
+                                         class="rounded" width="64" height="64" t-att-alt="vendor.name" loading="lazy"/>
+                                    <div>
+                                        <h5 class="card-title mb-1" t-esc="vendor.name"/>
+                                        <small class="text-muted"><t t-esc="vendor.product_count"/> products</small>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============ Vendor shop ============ -->
+    <template id="vendor_shop_page" name="Marketplace Vendor Shop">
+        <t t-call="website.layout">
+            <t t-set="additional_title" t-value="vendor.name"/>
+            <div id="wrap" class="o_marketplace_vendor_shop">
+                <div class="container py-5">
+                    <div class="d-flex gap-4 align-items-center mb-4">
+                        <img t-att-src="website.image_url(vendor, 'image_256')" class="rounded"
+                             width="120" height="120" t-att-alt="vendor.name"/>
+                        <div>
+                            <h1 class="mb-1" t-esc="vendor.name"/>
+                            <div t-if="vendor.description" t-out="vendor.description" class="text-muted"/>
+                        </div>
+                    </div>
+                    <h4 class="mb-3">Products</h4>
+                    <div t-if="not products" class="alert alert-info">This vendor has no products online yet.</div>
+                    <div class="row g-4">
+                        <div t-foreach="products" t-as="product" class="col-6 col-md-4 col-lg-3">
+                            <t t-set="combination_info" t-value="product._get_combination_info(only_template=True)"/>
+                            <div class="card h-100 o_marketplace_product">
+                                <a t-att-href="product.website_url">
+                                    <img t-att-src="website.image_url(product, 'image_512')" class="card-img-top"
+                                         t-att-alt="product.name" loading="lazy"/>
+                                </a>
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <a t-att-href="product.website_url" class="text-reset" t-esc="product.name"/>
+                                    </h6>
+                                    <span class="fw-bold" t-esc="combination_info['price']"
+                                          t-options="{'widget': 'monetary', 'display_currency': combination_info['currency']}"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- "Sold by" on the eCommerce product page -->
+    <template id="product_sold_by" name="Marketplace: Sold By" inherit_id="website_sale.product">
+        <xpath expr="//h1[@itemprop='name']" position="after">
+            <p t-if="product.marketplace_vendor_id" class="o_marketplace_sold_by text-muted mb-2">
+                Sold by <a t-att-href="product.marketplace_vendor_url" t-esc="product.marketplace_vendor_name"/>
+            </p>
+        </xpath>
+    </template>
+
+    <!-- ============ Registration ============ -->
+    <template id="vendor_register_page" name="Marketplace Vendor Registration">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <div class="container py-5" style="max-width: 720px;">
+                    <h1>Become a Vendor</h1>
+                    <p class="text-muted">Open your shop on our marketplace. Applications are reviewed by our team.</p>
+                    <div t-if="error_message" class="alert alert-danger" role="alert">
+                        <div t-foreach="error_message" t-as="msg" t-esc="msg"/>
+                    </div>
+                    <form action="/marketplace/register" method="post" class="o_marketplace_register">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="mb-3">
+                            <label class="form-label" for="shop_name">Shop name</label>
+                            <input type="text" name="shop_name" id="shop_name" required="required"
+                                   t-attf-class="form-control #{error.get('shop_name') and 'is-invalid' or ''}"
+                                   t-att-value="post.get('shop_name')"/>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="phone">Phone</label>
+                            <input type="tel" name="phone" id="phone" required="required" placeholder="+254712345678"
+                                   t-attf-class="form-control #{error.get('phone') and 'is-invalid' or ''}"
+                                   t-att-value="post.get('phone') or partner.phone"/>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="description">About your shop</label>
+                            <textarea name="description" id="description" rows="3" class="form-control"
+                                      t-esc="post.get('description')"/>
+                        </div>
+                        <fieldset class="mb-3">
+                            <legend class="fs-5">How should we pay you?</legend>
+                            <t t-set="method" t-value="post.get('payout_method') or 'mpesa'"/>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="payout_method" id="pm_mpesa"
+                                       value="mpesa" t-att-checked="method == 'mpesa'"/>
+                                <label class="form-check-label" for="pm_mpesa">M-Pesa</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="payout_method" id="pm_bank"
+                                       value="bank" t-att-checked="method == 'bank'"/>
+                                <label class="form-check-label" for="pm_bank">Bank transfer</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="payout_method" id="pm_other"
+                                       value="other" t-att-checked="method == 'other'"/>
+                                <label class="form-check-label" for="pm_other">Other</label>
+                            </div>
+                        </fieldset>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="mpesa_phone">M-Pesa number (if M-Pesa)</label>
+                                <input type="tel" name="mpesa_phone" id="mpesa_phone" placeholder="+254712345678"
+                                       t-attf-class="form-control #{error.get('mpesa_phone') and 'is-invalid' or ''}"
+                                       t-att-value="post.get('mpesa_phone')"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="mpesa_account_name">M-Pesa registered name</label>
+                                <input type="text" name="mpesa_account_name" id="mpesa_account_name" class="form-control"
+                                       t-att-value="post.get('mpesa_account_name')"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="bank_name">Bank (if bank transfer)</label>
+                                <input type="text" name="bank_name" id="bank_name" placeholder="e.g. Equity Bank"
+                                       t-attf-class="form-control #{error.get('bank_name') and 'is-invalid' or ''}"
+                                       t-att-value="post.get('bank_name')"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="bank_branch">Branch</label>
+                                <input type="text" name="bank_branch" id="bank_branch" class="form-control"
+                                       t-att-value="post.get('bank_branch')"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="bank_account_name">Account name</label>
+                                <input type="text" name="bank_account_name" id="bank_account_name" class="form-control"
+                                       t-att-value="post.get('bank_account_name')"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="bank_account_number">Account number</label>
+                                <input type="text" name="bank_account_number" id="bank_account_number"
+                                       t-attf-class="form-control #{error.get('bank_account_number') and 'is-invalid' or ''}"
+                                       t-att-value="post.get('bank_account_number')"/>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="payout_notes">Other payout instructions</label>
+                                <textarea name="payout_notes" id="payout_notes" rows="2" class="form-control"
+                                          t-esc="post.get('payout_notes')"/>
+                            </div>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="accept_terms" id="accept_terms" value="1"
+                                   t-attf-class="form-check-input #{error.get('accept_terms') and 'is-invalid' or ''}"/>
+                            <label class="form-check-label" for="accept_terms">
+                                I accept the marketplace terms, including the commission on each sale.
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Submit application</button>
+                    </form>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="vendor_register_status" name="Marketplace Vendor Application Status">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <div class="container py-5" style="max-width: 720px;">
+                    <h1 t-if="just_registered">Thank you!</h1>
+                    <h1 t-else="">Your vendor account</h1>
+                    <p>Shop: <strong t-esc="vendor.name"/></p>
+                    <div t-if="vendor.state == 'pending'" class="alert alert-info">
+                        Your application is pending review. We will notify you once it is approved.
+                    </div>
+                    <div t-elif="vendor.state == 'approved'" class="alert alert-success">
+                        Your shop is live. <a href="/my/vendor">Go to your vendor dashboard</a>.
+                    </div>
+                    <div t-elif="vendor.state == 'rejected'" class="alert alert-warning">
+                        Your application was not approved.
+                        <t t-if="vendor.rejection_reason">Reason: <span t-esc="vendor.rejection_reason"/></t>
+                    </div>
+                    <div t-else="" class="alert alert-secondary">Your application is in draft.</div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>
