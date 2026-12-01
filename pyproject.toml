@@ -1,0 +1,20 @@
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "C4"]
+ignore = [
+    "UP031",  # %-formatting is the Odoo convention for translated strings
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["odoo"]
+section-order = ["future", "standard-library", "third-party", "first-party", "odoo-addons", "local-folder"]
+
+[tool.ruff.lint.isort.sections]
+"odoo-addons" = ["odoo.addons"]
+
+[tool.ruff.lint.per-file-ignores]
+"*/__manifest__.py" = ["B018"]
+"*/__init__.py" = ["F401"]
