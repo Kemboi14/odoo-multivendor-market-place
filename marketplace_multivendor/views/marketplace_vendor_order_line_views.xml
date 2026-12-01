@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="marketplace_vendor_order_line_view_tree" model="ir.ui.view">
+        <field name="name">marketplace.vendor.order.line.tree</field>
+        <field name="model">marketplace.vendor.order.line</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false" decoration-muted="state == 'cancelled'">
+                <field name="date_order"/>
+                <field name="order_name"/>
+                <field name="vendor_id"/>
+                <field name="product_id"/>
+                <field name="customer_name" optional="show"/>
+                <field name="delivery_city" optional="hide"/>
+                <field name="product_uom_qty"/>
+                <field name="price_unit" optional="hide"/>
+                <field name="price_subtotal" sum="Total"/>
+                <field name="commission_rate" optional="show"/>
+                <field name="commission_amount" sum="Total"/>
+                <field name="vendor_amount" sum="Total"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'confirmed'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="marketplace_vendor_order_line_view_form" model="ir.ui.view">
+        <field name="name">marketplace.vendor.order.line.form</field>
+        <field name="model">marketplace.vendor.order.line</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false">
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Order">
+                            <field name="vendor_id"/>
+                            <field name="order_name"/>
+                            <field name="order_id" groups="sales_team.group_sale_salesman"/>
+                            <field name="date_order"/>
+                            <field name="customer_name"/>
+                            <field name="delivery_city"/>
+                        </group>
+                        <group string="Amounts">
+                            <field name="product_id"/>
+                            <field name="description"/>
+                            <field name="product_uom_qty"/>
+                            <field name="price_unit"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_currency_id" invisible="1"/>
+                            <field name="price_subtotal"/>
+                            <field name="commission_rate"/>
+                            <field name="commission_amount"/>
+                            <field name="vendor_amount"/>
+                            <field name="company_vendor_amount" invisible="currency_id == company_currency_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="marketplace_vendor_order_line_view_pivot" model="ir.ui.view">
+        <field name="name">marketplace.vendor.order.line.pivot</field>
+        <field name="model">marketplace.vendor.order.line</field>
+        <field name="arch" type="xml">
+            <pivot sample="1">
+                <field name="vendor_id" type="row"/>
+                <field name="date_order" interval="month" type="col"/>
+                <field name="company_price_subtotal" type="measure"/>
+                <field name="company_commission_amount" type="measure"/>
+                <field name="company_vendor_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="marketplace_vendor_order_line_view_graph" model="ir.ui.view">
+        <field name="name">marketplace.vendor.order.line.graph</field>
+        <field name="model">marketplace.vendor.order.line</field>
+        <field name="arch" type="xml">
+            <graph type="bar" sample="1">
+                <field name="vendor_id"/>
+                <field name="company_commission_amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="marketplace_vendor_order_line_view_search" model="ir.ui.view">
+        <field name="name">marketplace.vendor.order.line.search</field>
+        <field name="model">marketplace.vendor.order.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="order_name"/>
+                <field name="vendor_id"/>
+                <field name="product_id"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="date_order" string="Order Date" date="date_order"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_vendor" string="Vendor" context="{'group_by': 'vendor_id'}"/>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date_order:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_marketplace_vendor_order_line" model="ir.actions.act_window">
+        <field name="name">Vendor Sales</field>
+        <field name="res_model">marketplace.vendor.order.line</field>
+        <field name="view_mode">tree,pivot,graph,form</field>
+        <field name="search_view_id" ref="marketplace_vendor_order_line_view_search"/>
+        <field name="context">{'search_default_confirmed': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No vendor sales yet</p>
+            <p>Lines appear here when a sale order containing vendor products is confirmed.</p>
+        </field>
+    </record>
+</odoo>

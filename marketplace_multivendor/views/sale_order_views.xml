@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_marketplace" model="ir.ui.view">
+        <field name="name">sale.order.form.marketplace</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_view_marketplace_vendor_lines" type="object"
+                        class="oe_stat_button" icon="fa-users"
+                        invisible="marketplace_vendor_line_count == 0">
+                    <field name="marketplace_vendor_line_count" widget="statinfo" string="Vendor Lines"/>
+                </button>
+            </div>
+            <xpath expr="//field[@name='order_line']/tree/field[@name='name']" position="after">
+                <field name="marketplace_vendor_id" optional="show" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

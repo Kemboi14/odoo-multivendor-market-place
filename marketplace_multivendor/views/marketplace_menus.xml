@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_marketplace_root" name="Marketplace"
+              web_icon="marketplace_multivendor,static/description/icon.png"
+              groups="group_marketplace_manager,group_marketplace_vendor"
+              sequence="45"/>
+
+    <menuitem id="menu_marketplace_vendors_top" name="Vendors" parent="menu_marketplace_root" sequence="10"/>
+    <menuitem id="menu_marketplace_vendors" name="Vendors" parent="menu_marketplace_vendors_top"
+              action="action_marketplace_vendor" sequence="10"/>
+    <menuitem id="menu_marketplace_vendors_pending" name="To Approve" parent="menu_marketplace_vendors_top"
+              action="action_marketplace_vendor_pending" sequence="20"
+              groups="group_marketplace_manager"/>
+    <menuitem id="menu_marketplace_products" name="Products" parent="menu_marketplace_vendors_top"
+              action="action_marketplace_products" sequence="30"/>
+
+    <menuitem id="menu_marketplace_sales_top" name="Sales &amp; Earnings" parent="menu_marketplace_root" sequence="20"/>
+    <menuitem id="menu_marketplace_vendor_lines" name="Vendor Sales" parent="menu_marketplace_sales_top"
+              action="action_marketplace_vendor_order_line" sequence="10"/>
+    <menuitem id="menu_marketplace_ledger" name="Earnings Ledger" parent="menu_marketplace_sales_top"
+              action="action_marketplace_vendor_ledger" sequence="20"/>
+
+    <menuitem id="menu_marketplace_payouts_top" name="Payouts" parent="menu_marketplace_root" sequence="30"/>
+    <menuitem id="menu_marketplace_payouts_to_process" name="To Process" parent="menu_marketplace_payouts_top"
+              action="action_marketplace_payout_to_process" sequence="10"
+              groups="group_marketplace_manager"/>
+    <menuitem id="menu_marketplace_payouts" name="All Payouts" parent="menu_marketplace_payouts_top"
+              action="action_marketplace_payout" sequence="20"/>
+
+    <menuitem id="menu_marketplace_config" name="Configuration" parent="menu_marketplace_root"
+              sequence="90" groups="group_marketplace_manager"/>
+    <menuitem id="menu_marketplace_settings" name="Settings" parent="menu_marketplace_config"
+              action="action_marketplace_config_settings" sequence="10"
+              groups="base.group_system"/>
+</odoo>

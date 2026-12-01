@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_marketplace" model="ir.ui.view">
+        <field name="name">res.config.settings.form.marketplace</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Marketplace" string="Marketplace" name="marketplace_multivendor"
+                     groups="marketplace_multivendor.group_marketplace_manager">
+                    <block title="Commissions &amp; Payouts" name="marketplace_settings">
+                        <setting id="marketplace_commission_setting" string="Default Commission"
+                                 help="Percentage of each vendor sale line (excl. taxes) kept by the marketplace. Vendors can have a custom rate.">
+                            <div class="content-group">
+                                <div class="mt8">
+                                    <field name="marketplace_commission_rate" class="oe_inline"/> %
+                                </div>
+                            </div>
+                        </setting>
+                        <setting id="marketplace_min_payout_setting" string="Minimum Payout"
+                                 help="Smallest amount a vendor can request as a payout (0 = no minimum).">
+                            <div class="content-group">
+                                <div class="mt8">
+                                    <field name="company_currency_id" invisible="1"/>
+                                    <field name="marketplace_min_payout_amount" class="oe_inline"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_marketplace_config_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'marketplace_multivendor', 'bin_size': False}</field>
+    </record>
+</odoo>

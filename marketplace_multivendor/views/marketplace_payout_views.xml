@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="marketplace_payout_view_tree" model="ir.ui.view">
+        <field name="name">marketplace.payout.tree</field>
+        <field name="model">marketplace.payout</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="state == 'requested'" decoration-muted="state in ('rejected', 'cancelled')">
+                <field name="name"/>
+                <field name="vendor_id"/>
+                <field name="request_date"/>
+                <field name="payout_method"/>
+                <field name="payout_destination" optional="show"/>
+                <field name="amount" sum="Total"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="payment_reference" optional="show"/>
+                <field name="paid_date" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'requested'"
+                       decoration-warning="state == 'approved'"
+                       decoration-success="state == 'paid'"
+                       decoration-danger="state == 'rejected'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="marketplace_payout_view_form" model="ir.ui.view">
+        <field name="name">marketplace.payout.form</field>
+        <field name="model">marketplace.payout</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_request" type="object" string="Request Payout"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object" string="Approve"
+                            class="btn-primary" invisible="state != 'requested'"
+                            groups="marketplace_multivendor.group_marketplace_manager"/>
+                    <button name="action_mark_paid" type="object" string="Mark as Paid"
+                            class="btn-primary" invisible="state != 'approved'"
+                            groups="marketplace_multivendor.group_marketplace_manager"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            invisible="state not in ('requested', 'approved')"
+                            groups="marketplace_multivendor.group_marketplace_manager"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state not in ('draft', 'requested')"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft"
+                            invisible="state not in ('rejected', 'cancelled')"
+                            groups="marketplace_multivendor.group_marketplace_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,requested,approved,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="vendor_id" readonly="state != 'draft'"/>
+                            <field name="amount" readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="payout_method" readonly="state != 'draft'"/>
+                            <field name="payout_destination"/>
+                        </group>
+                        <group>
+                            <field name="request_date"/>
+                            <field name="approved_date"/>
+                            <field name="approved_by_id"/>
+                            <field name="paid_date"/>
+                            <field name="payment_reference" readonly="state not in ('approved', 'paid')"
+                                   placeholder="e.g. M-Pesa code QJK1ABC2DE"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group invisible="state != 'rejected'">
+                        <field name="rejection_reason" groups="marketplace_multivendor.group_marketplace_manager"/>
+                    </group>
+                    <field name="note" placeholder="Notes..."/>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="marketplace_payout_view_search" model="ir.ui.view">
+        <field name="name">marketplace.payout.search</field>
+        <field name="model">marketplace.payout</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="vendor_id"/>
+                <field name="payment_reference"/>
+                <filter name="to_approve" string="To Approve" domain="[('state', '=', 'requested')]"/>
+                <filter name="to_pay" string="To Pay" domain="[('state', '=', 'approved')]"/>
+                <filter name="paid" string="Paid" domain="[('state', '=', 'paid')]"/>
+                <separator/>
+                <filter name="mpesa" string="M-Pesa" domain="[('payout_method', '=', 'mpesa')]"/>
+                <filter name="bank" string="Bank" domain="[('payout_method', '=', 'bank')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_vendor" string="Vendor" context="{'group_by': 'vendor_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_method" string="Method" context="{'group_by': 'payout_method'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_marketplace_payout" model="ir.actions.act_window">
+        <field name="name">Payouts</field>
+        <field name="res_model">marketplace.payout</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="marketplace_payout_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No payout requests yet</p>
+            <p>Vendors request payouts from their portal; managers approve them and mark them as paid.</p>
+        </field>
+    </record>
+
+    <record id="action_marketplace_payout_to_process" model="ir.actions.act_window">
+        <field name="name">Payouts to Process</field>
+        <field name="res_model">marketplace.payout</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="marketplace_payout_view_search"/>
+        <field name="context">{'search_default_to_approve': 1, 'search_default_to_pay': 1}</field>
+    </record>
+</odoo>

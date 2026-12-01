@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_marketplace_payout" model="ir.sequence">
+            <field name="name">Marketplace Payout</field>
+            <field name="code">marketplace.payout</field>
+            <field name="prefix">PAY/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="menu_website_marketplace_vendors" model="website.menu">
+            <field name="name">Vendors</field>
+            <field name="url">/marketplace/vendors</field>
+            <field name="parent_id" ref="website.main_menu"/>
+            <field name="sequence" type="int">25</field>
+        </record>
+    </data>
+</odoo>

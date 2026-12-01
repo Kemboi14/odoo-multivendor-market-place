@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="marketplace_vendor_ledger_view_tree" model="ir.ui.view">
+        <field name="name">marketplace.vendor.ledger.tree</field>
+        <field name="model">marketplace.vendor.ledger</field>
+        <field name="arch" type="xml">
+            <tree edit="false" delete="false" decoration-danger="amount &lt; 0">
+                <field name="date"/>
+                <field name="vendor_id"/>
+                <field name="name"/>
+                <field name="entry_type"/>
+                <field name="amount" sum="Balance"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="marketplace_vendor_ledger_view_form" model="ir.ui.view">
+        <field name="name">marketplace.vendor.ledger.form</field>
+        <field name="model">marketplace.vendor.ledger</field>
+        <field name="arch" type="xml">
+            <form edit="false" delete="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="vendor_id"/>
+                            <field name="name"/>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <field name="entry_type" readonly="1"/>
+                            <field name="amount"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="vendor_line_id" invisible="not vendor_line_id"/>
+                            <field name="payout_id" invisible="not payout_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="marketplace_vendor_ledger_view_search" model="ir.ui.view">
+        <field name="name">marketplace.vendor.ledger.search</field>
+        <field name="model">marketplace.vendor.ledger</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="vendor_id"/>
+                <field name="name"/>
+                <filter name="earning" string="Earnings" domain="[('entry_type', '=', 'earning')]"/>
+                <filter name="payout" string="Payouts" domain="[('entry_type', '=', 'payout')]"/>
+                <filter name="reversal" string="Reversals" domain="[('entry_type', '=', 'reversal')]"/>
+                <filter name="adjustment" string="Adjustments" domain="[('entry_type', '=', 'adjustment')]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_vendor" string="Vendor" context="{'group_by': 'vendor_id'}"/>
+                    <filter name="group_type" string="Type" context="{'group_by': 'entry_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_marketplace_vendor_ledger" model="ir.actions.act_window">
+        <field name="name">Earnings Ledger</field>
+        <field name="res_model">marketplace.vendor.ledger</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="marketplace_vendor_ledger_view_search"/>
+        <field name="context">{'default_entry_type': 'adjustment'}</field>
+    </record>
+</odoo>

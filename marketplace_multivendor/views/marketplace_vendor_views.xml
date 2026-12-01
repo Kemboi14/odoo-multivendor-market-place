@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="marketplace_vendor_view_tree" model="ir.ui.view">
+        <field name="name">marketplace.vendor.tree</field>
+        <field name="model">marketplace.vendor</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="state == 'pending'" decoration-muted="state == 'rejected'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="user_id" optional="show"/>
+                <field name="email" optional="hide"/>
+                <field name="phone" optional="show"/>
+                <field name="effective_commission_rate"/>
+                <field name="payout_method"/>
+                <field name="available_balance" sum="Total"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'pending'"
+                       decoration-success="state == 'approved'"
+                       decoration-danger="state == 'rejected'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="marketplace_vendor_view_form" model="ir.ui.view">
+        <field name="name">marketplace.vendor.form</field>
+        <field name="model">marketplace.vendor</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Submit for Approval"
+                            class="btn-primary" invisible="state not in ('draft', 'rejected')"/>
+                    <button name="action_approve" type="object" string="Approve"
+                            class="btn-primary" invisible="state != 'pending'"
+                            groups="marketplace_multivendor.group_marketplace_manager"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            invisible="state not in ('pending', 'approved')"
+                            groups="marketplace_multivendor.group_marketplace_manager"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft"
+                            invisible="state == 'draft'"
+                            groups="marketplace_multivendor.group_marketplace_manager"/>
+                    <button name="action_grant_portal_access" type="object" string="Grant Portal Access"
+                            invisible="user_id"
+                            groups="marketplace_multivendor.group_marketplace_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_products" type="object" class="oe_stat_button" icon="fa-cubes">
+                            <field name="product_count" widget="statinfo" string="Products"/>
+                        </button>
+                        <button name="action_view_vendor_lines" type="object" class="oe_stat_button" icon="fa-shopping-cart">
+                            <field name="vendor_line_count" widget="statinfo" string="Sales Lines"/>
+                        </button>
+                        <button name="action_view_ledger" type="object" class="oe_stat_button" icon="fa-book">
+                            <field name="balance" widget="statinfo" string="Balance"/>
+                        </button>
+                        <button name="action_view_payouts" type="object" class="oe_stat_button" icon="fa-money">
+                            <field name="payout_count" widget="statinfo" string="Payouts"/>
+                        </button>
+                        <field name="is_published" widget="website_redirect_button"
+                               invisible="state != 'approved'"/>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Nairobi Crafts" readonly="state == 'approved'"/></h1>
+                    </div>
+                    <group>
+                        <group string="Vendor">
+                            <field name="partner_id" readonly="state == 'approved'"/>
+                            <field name="email"/>
+                            <field name="phone"/>
+                            <field name="user_id" groups="marketplace_multivendor.group_marketplace_manager"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Commission">
+                            <field name="commission_override"
+                                   groups="marketplace_multivendor.group_marketplace_manager"/>
+                            <field name="commission_rate" invisible="not commission_override"
+                                   groups="marketplace_multivendor.group_marketplace_manager"/>
+                            <field name="effective_commission_rate"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="total_sales"/>
+                            <field name="total_commission"/>
+                        </group>
+                    </group>
+                    <group invisible="state != 'rejected'">
+                        <field name="rejection_reason"/>
+                    </group>
+                    <notebook>
+                        <page string="Payout Details" name="payout">
+                            <group>
+                                <group>
+                                    <field name="payout_method" widget="radio"/>
+                                    <field name="mpesa_phone" invisible="payout_method != 'mpesa'"
+                                           placeholder="+2547XXXXXXXX"/>
+                                    <field name="mpesa_account_name" invisible="payout_method != 'mpesa'"/>
+                                </group>
+                                <group invisible="payout_method != 'bank'">
+                                    <field name="bank_name" placeholder="e.g. Equity Bank"/>
+                                    <field name="bank_branch"/>
+                                    <field name="bank_account_name"/>
+                                    <field name="bank_account_number"/>
+                                    <field name="bank_swift_code"/>
+                                </group>
+                            </group>
+                            <field name="payout_notes" placeholder="Additional payout instructions..."/>
+                            <group string="Balance">
+                                <field name="balance"/>
+                                <field name="pending_payout_amount"/>
+                                <field name="available_balance"/>
+                            </group>
+                        </page>
+                        <page string="Shop Page" name="shop">
+                            <field name="description" placeholder="Tell customers about your shop..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="marketplace_vendor_view_search" model="ir.ui.view">
+        <field name="name">marketplace.vendor.search</field>
+        <field name="model">marketplace.vendor</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="user_id"/>
+                <filter name="pending" string="Pending Approval" domain="[('state', '=', 'pending')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="rejected" string="Rejected" domain="[('state', '=', 'rejected')]"/>
+                <separator/>
+                <filter name="mpesa" string="M-Pesa Payouts" domain="[('payout_method', '=', 'mpesa')]"/>
+                <filter name="bank" string="Bank Payouts" domain="[('payout_method', '=', 'bank')]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_payout_method" string="Payout Method" context="{'group_by': 'payout_method'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_marketplace_vendor" model="ir.actions.act_window">
+        <field name="name">Vendors</field>
+        <field name="res_model">marketplace.vendor</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="marketplace_vendor_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Onboard your first marketplace vendor</p>
+            <p>Vendors can also apply themselves from the website (/marketplace/register).</p>
+        </field>
+    </record>
+
+    <record id="action_marketplace_vendor_pending" model="ir.actions.act_window">
+        <field name="name">Vendors to Approve</field>
+        <field name="res_model">marketplace.vendor</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="marketplace_vendor_view_search"/>
+        <field name="context">{'search_default_pending': 1}</field>
+    </record>
+</odoo>
