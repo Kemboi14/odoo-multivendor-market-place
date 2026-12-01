@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Kenya-flavoured demo data. Nothing here changes the company currency:
+         KES is activated and offered through a dedicated pricelist. -->
+    <record id="base.KES" model="res.currency">
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="pricelist_kes" model="product.pricelist">
+        <field name="name">Kenya (KES)</field>
+        <field name="currency_id" ref="base.KES"/>
+        <field name="sequence">100</field>
+        <field name="selectable" eval="True"/>
+    </record>
+
+    <!-- ============ Vendor contacts & portal users ============ -->
+    <record id="partner_vendor_nairobi" model="res.partner">
+        <field name="name">Wanjiru Kamau</field>
+        <field name="email">wanjiru@nairobicrafts.example.com</field>
+        <field name="phone">+254712345678</field>
+        <field name="street">Kenyatta Avenue</field>
+        <field name="city">Nairobi</field>
+        <field name="country_id" ref="base.ke"/>
+    </record>
+    <record id="partner_vendor_mombasa" model="res.partner">
+        <field name="name">Hassan Omar</field>
+        <field name="email">hassan@mombasaspice.example.com</field>
+        <field name="phone">+254733111222</field>
+        <field name="street">Biashara Street</field>
+        <field name="city">Mombasa</field>
+        <field name="country_id" ref="base.ke"/>
+    </record>
+    <record id="partner_vendor_kisumu" model="res.partner">
+        <field name="name">Achieng Otieno</field>
+        <field name="email">achieng@kisumufresh.example.com</field>
+        <field name="phone">+254722987654</field>
+        <field name="city">Kisumu</field>
+        <field name="country_id" ref="base.ke"/>
+    </record>
+    <record id="partner_customer_nakuru" model="res.partner">
+        <field name="name">Kiprotich Langat</field>
+        <field name="email">kiprotich@example.com</field>
+        <field name="phone">+254711000111</field>
+        <field name="city">Nakuru</field>
+        <field name="country_id" ref="base.ke"/>
+    </record>
+
+    <record id="user_vendor_nairobi" model="res.users">
+        <field name="login">vendor.nairobi</field>
+        <field name="password">vendor.nairobi</field>
+        <field name="partner_id" ref="partner_vendor_nairobi"/>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_portal')])]"/>
+    </record>
+    <record id="user_vendor_mombasa" model="res.users">
+        <field name="login">vendor.mombasa</field>
+        <field name="password">vendor.mombasa</field>
+        <field name="partner_id" ref="partner_vendor_mombasa"/>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_portal')])]"/>
+    </record>
+
+    <!-- ============ Vendors ============ -->
+    <record id="vendor_nairobi_crafts" model="marketplace.vendor">
+        <field name="name">Nairobi Crafts</field>
+        <field name="partner_id" ref="partner_vendor_nairobi"/>
+        <field name="user_id" ref="user_vendor_nairobi"/>
+        <field name="state">approved</field>
+        <field name="is_published" eval="True"/>
+        <field name="commission_override" eval="True"/>
+        <field name="commission_rate">12.5</field>
+        <field name="payout_method">mpesa</field>
+        <field name="mpesa_phone">+254712345678</field>
+        <field name="mpesa_account_name">WANJIRU KAMAU</field>
+        <field name="description" type="html"><p>Handmade beadwork, kiondo baskets and soapstone from Nairobi artisans.</p></field>
+    </record>
+    <record id="vendor_mombasa_spice" model="marketplace.vendor">
+        <field name="name">Mombasa Spice Traders</field>
+        <field name="partner_id" ref="partner_vendor_mombasa"/>
+        <field name="user_id" ref="user_vendor_mombasa"/>
+        <field name="state">approved</field>
+        <field name="is_published" eval="True"/>
+        <field name="payout_method">bank</field>
+        <field name="bank_name">Equity Bank</field>
+        <field name="bank_branch">Mombasa Moi Avenue</field>
+        <field name="bank_account_name">Mombasa Spice Traders</field>
+        <field name="bank_account_number">0123456789012</field>
+        <field name="description" type="html"><p>Coastal spices, pilau masala and Kenyan AA coffee.</p></field>
+    </record>
+    <record id="vendor_kisumu_fresh" model="marketplace.vendor">
+        <field name="name">Kisumu Fresh Produce</field>
+        <field name="partner_id" ref="partner_vendor_kisumu"/>
+        <field name="state">pending</field>
+        <field name="payout_method">mpesa</field>
+        <field name="mpesa_phone">+254722987654</field>
+    </record>
+
+    <!-- ============ Products ============ -->
+    <record id="product_beaded_necklace" model="product.template">
+        <field name="name">Maasai Beaded Necklace</field>
+        <field name="list_price">1500.0</field>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="is_published" eval="True"/>
+        <field name="marketplace_vendor_id" ref="vendor_nairobi_crafts"/>
+        <field name="description_sale">Hand-beaded necklace made by Maasai women artisans.</field>
+    </record>
+    <record id="product_kiondo_basket" model="product.template">
+        <field name="name">Kiondo Sisal Basket</field>
+        <field name="list_price">2800.0</field>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="is_published" eval="True"/>
+        <field name="marketplace_vendor_id" ref="vendor_nairobi_crafts"/>
+    </record>
+    <record id="product_pilau_masala" model="product.template">
+        <field name="name">Pilau Masala 200g</field>
+        <field name="list_price">350.0</field>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="is_published" eval="True"/>
+        <field name="marketplace_vendor_id" ref="vendor_mombasa_spice"/>
+    </record>
+    <record id="product_aa_coffee" model="product.template">
+        <field name="name">Kenyan AA Coffee 500g</field>
+        <field name="list_price">1200.0</field>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="is_published" eval="True"/>
+        <field name="marketplace_vendor_id" ref="vendor_mombasa_spice"/>
+    </record>
+
+    <!-- ============ A confirmed order split between both vendors ============ -->
+    <record id="sale_order_demo" model="sale.order">
+        <field name="partner_id" ref="partner_customer_nakuru"/>
+        <field name="pricelist_id" ref="pricelist_kes"/>
+    </record>
+    <record id="sale_order_demo_line_1" model="sale.order.line">
+        <field name="order_id" ref="sale_order_demo"/>
+        <field name="product_id" search="[('product_tmpl_id', '=', ref('product_beaded_necklace'))]"/>
+        <field name="product_uom_qty">2</field>
+        <field name="price_unit">1500.0</field>
+    </record>
+    <record id="sale_order_demo_line_2" model="sale.order.line">
+        <field name="order_id" ref="sale_order_demo"/>
+        <field name="product_id" search="[('product_tmpl_id', '=', ref('product_aa_coffee'))]"/>
+        <field name="product_uom_qty">3</field>
+        <field name="price_unit">1200.0</field>
+    </record>
+    <function model="sale.order" name="action_confirm" eval="[[ref('sale_order_demo')]]"/>
+
+    <!-- Ledger balances are kept in the company currency (the KES order above is
+         converted), so keep the demo payout small enough for any currency. -->
+    <record id="payout_demo_nairobi" model="marketplace.payout">
+        <field name="vendor_id" ref="vendor_nairobi_crafts"/>
+        <field name="amount">10.0</field>
+        <field name="note">Weekly payout</field>
+    </record>
+    <function model="marketplace.payout" name="action_request" eval="[[ref('payout_demo_nairobi')]]"/>
+</odoo>

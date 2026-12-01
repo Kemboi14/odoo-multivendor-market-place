@@ -31,6 +31,9 @@
         "views/website_templates.xml",
         "views/portal_templates.xml",
     ],
+    "demo": [
+        "demo/marketplace_demo.xml",
+    ],
     "application": True,
     "installable": True,
 }
