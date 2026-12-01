@@ -58,15 +58,16 @@ jobs:
           fetch-depth: 1
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: "3.11"
           cache: pip
           cache-dependency-path: odoo/requirements.txt
       - name: Install Odoo dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq libldap2-dev libsasl2-dev libpq-dev
+          # python-ldap (auth_ldap only) is skipped; psycopg2 comes as a wheel
+          grep -v -E '^(python-ldap|psycopg2)' odoo/requirements.txt > requirements-ci.txt
+          echo 'psycopg2-binary==2.9.9' >> requirements-ci.txt
           pip install wheel
-          pip install -r odoo/requirements.txt
+          pip install -r requirements-ci.txt
       - name: Install addon and run tests
         run: |
           python odoo/odoo-bin \
